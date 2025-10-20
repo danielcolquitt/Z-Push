@@ -30,11 +30,11 @@
 // Defines the server to which we want to connect
 define('IMAP_SERVER', 'localhost');
 
-// connecting to default port (143)
-define('IMAP_PORT', 143);
+// connecting to default port (993)
+define('IMAP_PORT', 993);
 
 // best cross-platform compatibility (see http://php.net/imap_open for options)
-define('IMAP_OPTIONS', '/notls/norsh');
+define('IMAP_OPTIONS', '/ssl');
 
 
 // Mark messages as read when moving to Trash.
@@ -78,7 +78,7 @@ define('IMAP_AUTOSEEN_ON_DELETE', false);
 
 // Since I know you won't configure this, I will raise an error unless you do.
 // When configured set this to true to remove the error
-define('IMAP_FOLDER_CONFIGURED', false);
+define('IMAP_FOLDER_CONFIGURED', true);
 
 // Folder prefix is the common part in your names (3, 4)
 define('IMAP_FOLDER_PREFIX', '');
@@ -90,19 +90,19 @@ define('IMAP_FOLDER_PREFIX_IN_INBOX', false);
 define('IMAP_FOLDER_INBOX', 'INBOX');
 
 // Sent folder name (case doesn't matter)
-define('IMAP_FOLDER_SENT', 'SENT');
+define('IMAP_FOLDER_SENT', 'SENT ITEMS');
 
 // Draft folder name (case doesn't matter)
 define('IMAP_FOLDER_DRAFT', 'DRAFTS');
 
 // Trash folder name (case doesn't matter)
-define('IMAP_FOLDER_TRASH', 'TRASH');
+define('IMAP_FOLDER_TRASH', 'DELETED ITEMS');
 
 // Spam folder name (case doesn't matter). Only showed as special by iOS devices
-define('IMAP_FOLDER_SPAM', 'SPAM');
+define('IMAP_FOLDER_SPAM', 'JUNK MAIL');
 
 // Archive folder name (case doesn't matter). Only showed as special by iOS devices
-define('IMAP_FOLDER_ARCHIVE', 'ARCHIVE');
+define('IMAP_FOLDER_ARCHIVE', 'ARCHIVES');
 
 
 
@@ -123,6 +123,7 @@ define('IMAP_EXCLUDED_FOLDERS', '');
 //        'sql'           - the username will be the result of a sql query. REMEMBER TO INSTALL PHP-PDO AND PHP-DATABASE
 //        'ldap'          - the username will be the result of a ldap query. REMEMBER TO INSTALL PHP-LDAP!!
 //        '@mydomain.com' - the username is used and the given string will be appended
+//	  'email'	  - first name and surname will be generated from username, assuming first@last.tld
 define('IMAP_DEFAULTFROM', '');
 
 // DSN: formatted PDO connection string
@@ -165,7 +166,7 @@ define('IMAP_FROM_LDAP_FULLNAME', '#givenname #sn');
 // mail => mail() php function
 // sendmail => sendmail executable
 // smtp => direct connection against SMTP
-define('IMAP_SMTP_METHOD', 'mail');
+define('IMAP_SMTP_METHOD', 'smtp');
 
 global $imap_smtp_params;
 // SMTP Parameters

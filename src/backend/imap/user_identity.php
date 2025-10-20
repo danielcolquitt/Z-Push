@@ -33,6 +33,9 @@ function getDefaultEmailValue($username, $domain) {
 
     if (defined('IMAP_DEFAULTFROM')) {
         switch (IMAP_DEFAULTFROM) {
+            case 'email':
+                $v = getIdentityFromEmail($username, $domain, 'EMAIL', false);
+                break;
             case 'username':
                 $v = $username;
                 break;
@@ -67,6 +70,9 @@ function getDefaultFromValue($username, $domain) {
 
     if (defined('IMAP_DEFAULTFROM')) {
         switch (IMAP_DEFAULTFROM) {
+            case 'email':
+                $v = getIdentityFromEmail($username, $domain, 'FROM', true);
+                break;
             case 'username':
                 $v = $username;
                 break;
@@ -102,6 +108,9 @@ function getDefaultFullNameValue($username, $domain) {
 
     if (defined('IMAP_DEFAULTFROM')) {
         switch (IMAP_DEFAULTFROM) {
+            case 'email':
+                $v = getIdentityFromEmail($username, $domain, 'FULLNAME', false);
+                break;
             case 'ldap':
                 $v = getIdentityFromLdap($username, $domain, IMAP_FROM_LDAP_FULLNAME, false);
                 break;
@@ -282,6 +291,48 @@ function getIdentityFromPasswd($username, $domain, $identity, $encode = true) {
     }
     catch(Exception $ex) {
         ZLog::Write(LOGLEVEL_WARN, sprintf("BackendIMAP->getIdentityFromPasswd() - Error getting From value from passwd database: %s", $ex));
+    }
+
+    return $ret_value;
+}
+
+/**
+ * Generate the "From" value from the username as email
+ *
+ * @params string   $username    username value
+ * @params string   $domain      domain value
+ * @return string
+ */
+function getIdentityFromEmail($username, $domain, $identity, $encode = true) {
+    $ret_value = $username;
+
+    try {
+        ZLog::Write(LOGLEVEL_DEBUG, sprintf("BackendIMAP->getIdentityFromEmail() - Fetching info for user %s", $username));
+
+        list($firstname, $domain_tld) = explode('@', $username);
+        $tmp = explode('.', $domain_tld);
+        $surname = $tmp[0];
+        $name = ucwords(strtolower($firstname . ' ' . $surname));
+        $email = $username;
+        unset($domain_tld, $tmp, $firstname, $surname);
+
+        switch ($identity) {
+            case 'EMAIL':
+            $ret_value = sprintf("%s", $email);
+            break;
+            case 'FROM':
+            $ret_value = sprintf("%s <%s>", $name, $email);
+            break;
+            case 'FULLNAME':
+            $ret_value = sprintf("%s", $name);
+            break;
+        }
+        if ($encode) {
+            $ret_value = encodeFrom($ret_value);
+        }
+    }
+    catch(Exception $ex) {
+        ZLog::Write(LOGLEVEL_WARN, sprintf("BackendIMAP->getIdentityFromEmail() - Error getting From value from username as email: %s", $ex));
     }
 
     return $ret_value;
